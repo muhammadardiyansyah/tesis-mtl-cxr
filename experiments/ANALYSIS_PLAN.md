@@ -212,3 +212,77 @@ test internal dievaluasi satu kali setelah keenam run selesai; bootstrap berpasa
   RS Unhas; bila v3 ingin diikutsertakan pada uji RS Unhas, keputusan itu harus ditulis sebagai
   amandemen baru sebelum data RS diterima.
 - Hasil dilaporkan apa adanya, termasuk bila tidak ada perubahan.
+
+## 13. Amandemen 1 Des 2026: kasus TBC dan kardiomegali bersamaan pada data RS Unhas (dikunci sebelum data diterima)
+
+Latar: kedua kondisi dapat muncul bersamaan, misalnya pada perikarditis TBC yang tampak sebagai
+siluet jantung membesar (Reuter, Burgess, & Doubell, 2005) dan pada hipertensi pulmonal terkait
+TBC (van Heerden et al., 2024). Data latih tidak memuat satu pun citra yang berlabel untuk kedua
+kondisi, sehingga perilaku model pada kasus gabungan belum pernah diuji.
+
+- Citra yang positif untuk kedua kondisi tidak dikeluarkan. Citra tersebut dihitung sebagai
+  positif pada evaluasi masing-masing tugas (head TBC dan head kardiomegali) sesuai bagian 9.
+- Subkelompok "TBC + kardiomegali" dilaporkan secara deskriptif: jumlah citra, dan proporsi yang
+  dinyatakan positif oleh kedua head, hanya head TBC, hanya head kardiomegali, atau tidak keduanya,
+  pada threshold beku yang sama dengan bagian 9.
+- Tidak ada target jumlah untuk subkelompok ini dan tidak ada uji hipotesis; bila n < 10, hanya
+  jumlah dan proporsi yang dilaporkan, tanpa CI.
+- Bila catatan klinis menyebut penyebab pembesaran siluet jantung (misalnya efusi perikardium),
+  keterangan itu dicatat tetapi tidak dipakai untuk mengubah label kardiomegali (tetap CTR > 0,5
+  menurut bacaan radiolog).
+- Hasil dilaporkan apa adanya, termasuk bila tidak ada kasus gabungan yang ditemukan.
+
+## 14. Amandemen 9 Des 2026: eksperimen mitigasi negatif TBC lintas sumber (dikunci sebelum pelatihan)
+
+Dasar: keputusan penulis (9 Des 2026) untuk naskah artikel *Informatics and Health*, setelah hasil
+bagian 8 menunjukkan head TBC menyatakan 35–81% citra NIH/CheXpert sebagai TBC dan spesifisitas
+eksternal 0,10–0,19. Pembimbing diberi tahu sebelum pelatihan. Eksperimen ini bukan bagian dari
+rumusan masalah tesis; kesimpulan RQ1–RQ3 tetap berdasarkan run v2.
+
+**Hipotesis mekanisme.** Head TBC hanya pernah melihat citra TBX11K (positif dan negatif), sehingga
+keluarannya pada citra dari sumber lain tidak dibatasi (kerancuan tugas–sumber, konsekuensi kedua).
+Memberi head TBC negatif dari sumber lain seharusnya membatasi keluaran itu.
+
+**Satu-satunya perubahan terhadap `resnet18_mtl_frontal_v2_s{seed}`:** baris NIH dan CheXpert yang
+tidak memiliki label TBC diberi label TBC = 0 (negatif lemah) pada data **latih dan validation**
+(`mitigation.tb_negative_sources: ["nih", "chexpert"]`; fungsi `apply_tb_negative_sources`).
+Label yang sudah ada tidak ditimpa. Komposisi batch (8 NIH + 8 CheXpert + 16 TBX11K), 368 langkah per
+epoch, arsitektur, augmentasi, optimizer, scheduler, epoch maksimum (20), patience (5), pos_weight
+(kardiomegali 10,1854; TBC 9,5000, sengaja tidak dihitung ulang), split, dan seed identik dengan v2.
+Konsekuensi yang diketahui: setiap batch kini memuat 32 citra berlabel TBC (16 negatif lemah), dan
+validation loss TBC didominasi negatif lemah (memengaruhi early stopping).
+
+**Run (nama dikunci):** `resnet18_mtl_frontal_srcneg_v1_s{42,43,44}`
+(configs/config.kaggle_frontal_srcneg_v1_s*.yaml). STL TBC dengan negatif lemah tidak dilatih.
+
+**Keterbatasan yang dinyatakan sebelumnya.** (a) Negatif lemah mengandung derau: NIH/CheXpert tidak
+diperiksa untuk TBC, sehingga sebagian kecil citra mungkin TBC. (b) Positif TBC tetap hanya dari
+TBX11K, sehingga identitas sumber TBX11K kini berasosiasi dengan TBC (prevalensi 9,5% vs 0%); model
+dapat belajar "tidak mirip TBX11K → negatif". (c) Probe lintas sumber pada NIH/CheXpert tidak lagi
+independen karena sumber itu kini dipakai sebagai negatif saat pelatihan.
+
+**Protokol evaluasi** sama dengan bagian 2–5 dan 8: threshold Youden dari validation **TBX11K saja**
+(label asli; NIH/CheXpert tidak ikut, seperti run v2), dibekukan; test internal dibuka sekali setelah
+ketiga run selesai; uji eksternal Shenzhen + Montgomery (800 citra, prosedur bagian 8, threshold beku).
+Perbandingan dengan v2 memakai prediksi eksternal v2 yang sudah ada (berkas `external_predictions.csv`
+20 Nov 2026), dicocokkan per `case_id`; artefak v2 tidak dihitung ulang atau ditimpa.
+
+**Pertanyaan dan aturan tafsiran (ditetapkan sekarang):**
+- **P14-A (primer):** AUC TBC eksternal gabungan, srcneg vs v2 pada seed yang sama (DeLong berpasangan
+  + bootstrap berpasangan per kasus, 1.000 iterasi). "Membaik" hanya bila selisih positif dan IK 95%
+  tidak memuat 0 pada ketiga seed; bermakna praktis bila rerata selisih ≥ 0,05.
+- **P14-B (sekunder kunci):** spesifisitas dan sensitivitas eksternal pada threshold beku, srcneg vs v2
+  per seed (uji McNemar eksak berpasangan pada 406 citra normal dan 394 citra TBC). Aturan
+  konsistensi tiga seed yang sama. Kriteria kegagalan generalisasi bagian 8 (penurunan AUC > 0,05 atau
+  spesifisitas < 0,80) dilaporkan untuk setiap run.
+- **P14-C (deskriptif):** AUC TBC dan kardiomegali internal vs v2 (perbandingan `compare`); syarat
+  "tidak merugikan" kardiomegali: |ΔAUC| < 0,02 pada ketiga seed. Probe lintas sumber (proporsi positif
+  pada NIH/CheXpert test) dan ECE eksternal. Per dataset (Shenzhen, Montgomery) dilaporkan terpisah.
+- **P14-D (opsional, deskriptif):** evaluasi kuantitatif Grad-CAM head TBC model srcneg s42 pada
+  Montgomery dengan metrik dan aturan bagian 11.
+
+**Prediksi a priori:** spesifisitas eksternal naik; sensitivitas eksternal dapat turun (keterbatasan b);
+AUC TBC internal tetap ≥ 0,99. Bila AUC eksternal tidak membaik, kesimpulannya adalah negatif lintas
+sumber saja tidak cukup dan positif TBC dari lebih dari satu sumber (atau data berlabel lengkap)
+diperlukan. Hasil dilaporkan apa adanya, termasuk bila tidak ada perbaikan atau bila sensitivitas
+turun. Model srcneg tidak dipakai untuk memilih model uji RS Unhas tanpa amandemen baru.

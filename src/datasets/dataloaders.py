@@ -42,17 +42,28 @@ def build_dataloaders(config: dict | None = None) -> dict[str, DataLoader]:
     raw_data_dir = get_config_path(config, "raw_data")
     # Ablation: CLAHE hanya aktif jika config preprocessing.clahe = true.
     use_clahe = bool(config.get("preprocessing", {}).get("clahe", False))
+    # Mitigasi (ANALYSIS_PLAN bagian 14): negatif TBC lemah dari sumber lain, hanya untuk
+    # data latih dan validation. Data uji selalu memakai label asli.
+    tb_negative_sources = config.get("mitigation", {}).get("tb_negative_sources")
 
     train_dataset = ChestXrayDataset(
         csv_file=get_config_path(config, "train_csv"),
         transform=get_train_transforms(image_size=image_size, use_clahe=use_clahe),
         raw_data_dir=raw_data_dir,
+        tb_negative_sources=tb_negative_sources,
     )
     val_dataset = ChestXrayDataset(
         csv_file=get_config_path(config, "val_csv"),
         transform=get_eval_transforms(image_size=image_size, use_clahe=use_clahe),
         raw_data_dir=raw_data_dir,
+        tb_negative_sources=tb_negative_sources,
     )
+    if tb_negative_sources:
+        print(
+            "Mitigasi negatif TBC lemah dari "
+            f"{sorted(tb_negative_sources)}: latih {train_dataset.n_tb_weak_negatives}, "
+            f"validation {val_dataset.n_tb_weak_negatives} baris diberi label TBC = 0"
+        )
     test_dataset = ChestXrayDataset(
         csv_file=get_config_path(config, "test_csv"),
         transform=get_eval_transforms(image_size=image_size, use_clahe=use_clahe),
