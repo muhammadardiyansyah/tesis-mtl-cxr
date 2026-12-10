@@ -286,3 +286,44 @@ AUC TBC internal tetap ≥ 0,99. Bila AUC eksternal tidak membaik, kesimpulannya
 sumber saja tidak cukup dan positif TBC dari lebih dari satu sumber (atau data berlabel lengkap)
 diperlukan. Hasil dilaporkan apa adanya, termasuk bila tidak ada perbaikan atau bila sensitivitas
 turun. Model srcneg tidak dipakai untuk memilih model uji RS Unhas tanpa amandemen baru.
+
+## 15. Amandemen 10 Des 2026: besar dan komposisi sampel uji RS Unhas (dikunci sebelum data diterima)
+
+Dasar: konfirmasi bagian penelitian RS Unhas (9 Des 2026) bahwa biaya data Rp4.000 per citra
+(tarif mahasiswa Unhas). Keputusan penulis (9 Des 2026), diambil sebelum data diterima dan tanpa
+melihat hasil apa pun pada data RS. Bagian 9 dan 13 tetap berlaku, kecuali besar sampel di bawah ini.
+
+**Perubahan.** Target bagian 9 (>=100 per kelompok, +-300-400 citra) diganti menjadi **150 citra**:
+
+| Kelompok yang diminta ke RS | n |
+|---|---|
+| TBC, tanpa kardiomegali | 62 |
+| Kardiomegali, tanpa TBC | 62 |
+| Normal (negatif untuk keduanya) | 26 |
+
+**Kecukupan menurut Buderer (bagian 9).** Rumus bagian 9 (Se = Sp = 0,80; CI 95%; presisi +-0,10)
+memberi minimum 62 untuk *jumlah positif* (estimasi sensitivitas) dan 62 untuk *jumlah negatif*
+(estimasi spesifisitas) per tugas. Karena setiap citra berlabel untuk kedua kondisi (bagian 9), satu
+citra dipakai pada kedua tugas:
+- Head TBC: 62 positif (presisi Se +-0,10); 88 negatif = 62 kardiomegali + 26 normal (presisi Sp +-0,084).
+- Head kardiomegali: 62 positif (+-0,10); 88 negatif = 62 TBC + 26 normal (+-0,084).
+"Per kelompok" pada bagian 9 dibaca sebagai positif dan negatif per tugas, bukan per kelompok
+pengambilan. Target >=100 kejadian per tugas (Collins, Ogundimu, & Altman, 2016) **tidak terpenuhi**;
+hal ini dilaporkan sebagai keterbatasan.
+
+**Kasus gabungan (konsisten dengan bagian 13).** Bila bacaan radiolog menunjukkan citra dari kelompok
+TBC juga kardiomegali (atau sebaliknya), citra itu tidak dikeluarkan: dihitung positif untuk kedua
+tugas dan dilaporkan sebagai subkelompok deskriptif bagian 13. Jumlah negatif tiap tugas menjadi
+88 - k (k = jumlah kasus gabungan); minimum 62 negatif tetap terpenuhi selama k <= 26. Jumlah positif
+dan negatif yang benar-benar diperoleh dilaporkan per tugas.
+
+**Analisis tambahan (deskriptif).** Spesifisitas tiap head juga dilaporkan menurut jenis negatif:
+(a) penyakit lain (kelompok kardiomegali untuk head TBC; kelompok TBC untuk head kardiomegali),
+n <= 62; (b) normal, n = 26, tanpa CI dan tanpa uji. Untuk head TBC, (a) sekaligus menjadi probe
+lintas penyakit: proporsi citra kardiomegali RS Unhas yang dinyatakan TBC, dibaca bersama probe
+lintas sumber NIH/CheXpert (bagian 5 dan 8).
+
+**Batas tafsiran.** Spesifisitas yang diukur adalah spesifisitas terhadap campuran penyakit lain dan
+normal (sampel diperkaya, bagian 9), bukan spesifisitas pada populasi skrining. Bila jumlah positif
+atau negatif suatu tugas < 62, hasil tugas itu dilaporkan sebagai studi pendahuluan dengan CI lebar
+(aturan bagian 9), tanpa menambah citra dari sumber lain.
